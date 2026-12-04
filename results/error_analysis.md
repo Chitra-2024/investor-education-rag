@@ -21,7 +21,8 @@ Chunk size 800, k=5, unless stated.
 - **Root cause:** Fixed-size chunking split the heading from its value, and the value chunk
   shares few words with the question. Removing the fund name did not help, so the name
   is not the cause here.
-- **Fix tried:** (fill in after the sentence-chunking results)
+- **Fix tried:**  Q10: “Tried sentence-boundary chunking at 500/800/1200. Still missed in all six configurations, so chunking isn’t the cause. The fund-name vocabulary problem remains.”
+Q13: “Sentence chunking at size 800 retrieved it, but it still missed in the other five configurations, so this is probably not a robust fix.”
 
 ## Note on interpretation
 I changed the chunking after seeing these misses, and the gold set has only 19 answerable
