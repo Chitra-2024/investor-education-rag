@@ -7,3 +7,5 @@ uvicorn
 pydantic
 pytest==8.3.5
 fonttools
+google-genai
+python-dotenv

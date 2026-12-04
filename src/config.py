@@ -15,3 +15,6 @@ SCORE_THRESHOLD = 0.0  # placeholder; we'll tune this from data later
 
 # Embedding model
 EMBED_MODEL = "all-MiniLM-L6-v2"
+
+# LLM
+LLM_MODEL = "gemini-3.5-flash"  
