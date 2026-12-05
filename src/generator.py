@@ -48,6 +48,11 @@ def generate(prompt):
             response_mime_type="application/json",  # ask for JSON only
         ),
     )
+    usage = getattr(response, "usage_metadata", None)
+    generate.last_usage = {  # stored on the function so the pipeline can read it
+        "tokens_in": getattr(usage, "prompt_token_count", 0) or 0,
+        "tokens_out": getattr(usage, "candidates_token_count", 0) or 0,
+    }
     return response.text
 
 

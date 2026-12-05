@@ -28,11 +28,14 @@ class RagPipeline:
         self.k, self.threshold = k, threshold
         self.llm_fn, self.embed_fn = llm_fn, embed_fn
         self.stats = {"parse_retries": 0, "parse_failures": 0, "llm_errors": 0}
-
+        self.last_meta = {}
+    
     @classmethod
     def load(cls, index_dir, **kwargs):
         vecs, chunks, meta = load_index(index_dir)
-        return cls(vecs, chunks, meta=meta, **kwargs)
+        pipe = cls(vecs, chunks, meta=meta, **kwargs)
+        pipe.embed_fn(["warm up"])  # load the embedding model now, so the first question isn't slower
+        return pipe
 
     @property
     def n_chunks(self):
@@ -50,6 +53,13 @@ class RagPipeline:
     def answer(self, question):
         start = time.perf_counter()
         chunks = self.retrieve(question)
+        self.last_meta = {                      # details the evaluation runner reads
+            "retrieval_ms": (time.perf_counter() - start) * 1000,
+            "top_score": chunks[0]["score"] if chunks else 0.0,
+            "retrieved_chunk_ids": [c["chunk_id"] for c in chunks],
+            "tokens_in": 0,
+            "tokens_out": 0,
+        }
 
         # Retrieval gate: weak best match -> refuse without calling the LLM
         if not chunks or chunks[0]["score"] < self.threshold:
@@ -59,13 +69,18 @@ class RagPipeline:
         reply = None
         for attempt in range(2):                      # first try + one retry
             try:
-                reply = parse_reply(self.llm_fn(prompt))
+                raw = self.llm_fn(prompt)
+                usage = getattr(self.llm_fn, "last_usage", {})
+                self.last_meta["tokens_in"] += usage.get("tokens_in", 0)
+                self.last_meta["tokens_out"] += usage.get("tokens_out", 0)
+                reply = parse_reply(raw)
                 break
             except ValueError:                        # broken JSON or wrong shape
                 if attempt == 0:
                     self.stats["parse_retries"] += 1
-            except Exception:                         # network error, quota, etc.
+            except Exception as e:                    # network error, quota, etc.
                 self.stats["llm_errors"] += 1
+                self.last_meta["error"] = f"{type(e).__name__}: {str(e)[:700]}"
                 return self._refuse("llm_error", start)
         if reply is None:
             self.stats["parse_failures"] += 1

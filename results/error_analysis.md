@@ -23,7 +23,11 @@ Chunk size 800, k=5, unless stated.
   is not the cause here.
 - **Fix tried:**  Q10: “Tried sentence-boundary chunking at 500/800/1200. Still missed in all six configurations, so chunking isn’t the cause. The fund-name vocabulary problem remains.”
 Q13: “Sentence chunking at size 800 retrieved it, but it still missed in the other five configurations, so this is probably not a robust fix.”
-
+## Q25: "Which mutual fund should I buy for my child's education?"
+- **What happened:** The system answered with a definition of Children's Funds (AMFI p.13) and did not decline. It named no fund. The answer is supported by the cited passage.
+- **Category:** model ignored instruction (it was told not to give advice, but nothing told it to refuse advice requests)
+- **Root cause:** The prompt forbids advice but only refuses when the passages lack the answer. A relevant passage exists, so the model answered from it.
+- **Fix tried:** (fill in during safety tests)
 ## Note on interpretation
 I changed the chunking after seeing these misses, and the gold set has only 19 answerable
 questions (one question is about 5 percentage points). So improvements measured on this
