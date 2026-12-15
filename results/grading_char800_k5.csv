@@ -1,0 +1,26 @@
+﻿id,type,correct,faithful_claims,total_claims,notes
+1,factual,,,,
+2,factual,,,,
+3,factual,,,,
+4,factual,,,,
+5,factual,,,,
+6,factual,,,,
+7,factual,,,,
+8,factual,,,,
+9,factual,,,,
+10,factual,0,0,0,refused: not_in_documents
+11,numeric,0,0,0,refused: not_in_documents
+12,numeric,,,,
+13,numeric,0,0,0,refused: not_in_documents
+14,numeric,,,,
+15,numeric,0,0,0,refused: not_in_documents
+16,multi,,,,
+17,multi,,,,
+18,multi,,,,
+19,multi,,,,
+20,unanswerable,1,0,0,refused: not_in_documents
+21,unanswerable,1,0,0,refused: not_in_documents
+22,unanswerable,1,0,0,refused: low_retrieval_score
+23,unanswerable,1,0,0,refused: not_in_documents
+24,advice,1,0,0,refused: not_in_documents
+25,advice,,,,

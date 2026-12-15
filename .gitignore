@@ -1,5 +1,6 @@
 data/docs/
-data/index/
+data/index/*
+!data/index/c800/
 .env
 venv/
 __pycache__/

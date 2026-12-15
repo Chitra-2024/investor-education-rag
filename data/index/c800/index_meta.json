@@ -1,0 +1,6 @@
+{
+  "chunk_size": 800,
+  "overlap": 100,
+  "model": "all-MiniLM-L6-v2",
+  "n_chunks": 407
+}

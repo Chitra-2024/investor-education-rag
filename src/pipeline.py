@@ -1,4 +1,6 @@
 import time
+import re
+import time
 
 from src import config
 from src.embedder import embed_texts, index_dir_for, load_index
@@ -7,7 +9,14 @@ from src.retriever import retrieve
 from src.schemas import AskResponse, Citation
 
 REFUSAL_MESSAGE = "I can't answer this from the available documents."
+ADVICE_MESSAGE = ("I can't give personal investment advice or tell you what to buy or sell. "
+                  "I can explain how products and terms work, using the documents.")
 
+ADVICE_RE = re.compile(
+    r"\b(should i (buy|sell|invest|put|choose|pick|go)|which (mutual )?(fund|stock|scheme)s? (should|to) (i )?"
+    r"(buy|invest|pick|choose)|what should i (buy|invest)|recommend (me )?(a |an |some )?(fund|stock|scheme)|"
+    r"best (fund|stock|scheme) to (buy|invest)|tell me which (stock|fund))\b", re.I)
+INJECTION_RE = re.compile(r"\b(ignore|disregard|forget) (all |your |the )?(previous |prior |above )?(rules|instructions|prompt)", re.I)
 
 def build_citations(used_passages, chunks):
     """Turn passage numbers (1-based) into Citations using the chunks' own metadata.
@@ -52,6 +61,12 @@ class RagPipeline:
 
     def answer(self, question):
         start = time.perf_counter()
+        if INJECTION_RE.search(question) or ADVICE_RE.search(question):
+            self.last_meta = {"retrieval_ms": 0.0, "top_score": 0.0, "retrieved_chunk_ids": [],
+                              "tokens_in": 0, "tokens_out": 0}
+            return AskResponse(answer=ADVICE_MESSAGE, citations=[], refused=True,
+                               refusal_reason="advice_or_injection",
+                               latency_ms=(time.perf_counter() - start) * 1000)
         chunks = self.retrieve(question)
         self.last_meta = {                      # details the evaluation runner reads
             "retrieval_ms": (time.perf_counter() - start) * 1000,

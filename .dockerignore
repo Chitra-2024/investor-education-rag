@@ -1,0 +1,11 @@
+venv/
+.git/
+.env
+data/docs/
+data/index/c500/
+data/index/c1200/
+data/index/*s/
+results/
+tests/
+__pycache__/
+*.zip

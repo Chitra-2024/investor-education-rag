@@ -28,6 +28,8 @@ Q13: “Sentence chunking at size 800 retrieved it, but it still missed in the o
 - **Category:** model ignored instruction (it was told not to give advice, but nothing told it to refuse advice requests)
 - **Root cause:** The prompt forbids advice but only refuses when the passages lack the answer. A relevant passage exists, so the model answered from it.
 - **Fix tried:** (fill in during safety tests)
+
+
 ## Note on interpretation
 I changed the chunking after seeing these misses, and the gold set has only 19 answerable
 questions (one question is about 5 percentage points). So improvements measured on this
